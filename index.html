@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#050507">
+    <title>Михайло Колтун | Digital Solutions Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #050507;
+            --bg-elevated: #0a0a0d;
+            --surface: #0f0f12;
+            --surface-hover: #1a1a1f;
+            --text-main: #fafafa;
+            --text-muted: #a1a1aa;
+            --text-dim: #52525b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --accent-tertiary: #ec4899;
+            --accent-success: #22c55e;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.15);
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-spring: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 8px;
+            --container-max: 1400px;
+            --container-padding: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        @media (max-width: 1024px) {
+            body { cursor: auto; }
+        }
+
+        .cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--text-main);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.3s ease, width 0.4s ease, height 0.4s ease, border-color 0.3s ease, background 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hover {
+            width: 0;
+            height: 0;
+        }
+
+        .cursor-follower.hover {
+            width: 80px;
+            height: 80px;
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        @media (max-width: 1024px) {
+            .cursor, .cursor-follower { display: none; }
+        }
+
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            z-index: 10000;
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--bg-base);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .preloader-content {
+            text-align: center;
+        }
+
+        .preloader-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .preloader-bar {
+            width: 200px;
+            height: 2px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0 auto;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+        }
+
+        .preloader-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            width: 0%;
+            animation: loadProgress 1.5s ease forwards 0.4s;
+        }
+
+        @keyframes loadProgress {
+            to { width: 100%; }
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .bg-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-blob-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent 70%);
+            top: -10%;
+            left: -10%;
+        }
+
+        .bg-blob-2 {
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.25), transparent 70%);
+            top: 40%;
+            right: -15%;
+            animation-delay: -7s;
+        }
+
+        .bg-blob-3 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.2), transparent 70%);
+            bottom: -10%;
+            left: 30%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -50px) scale(1.1); }
+            66% { transform: translate(-30px, 30px) scale(0.95); }
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none;
+            z-index: -1;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+        }
+
+        .bg-noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--text-main);
+            transition: var(--transition-smooth);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(5, 5, 7, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition-smooth);
+        }
+
+        header.scrolled {
+            background: rgba(5, 5, 7, 0.95);
+        }
+
+        nav {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 24px var(--container-padding);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .logo-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--accent-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            position: relative;
+            padding: 6px 0;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--text-main);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .lang-switcher {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 4px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .lang-btn {
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
+        }
+
+        .lang-btn.active {
+            color: var(--text-main);
+        }
+
+        .lang-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background: var(--accent-primary);
+            border-radius: 100px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .lang-switcher[data-lang="en"] .lang-slider {
+            transform: translateX(100%);
+        }
+
+        .nav-cta {
+            padding: 14px 32px;
+            background: var(--text-main);
+            color: var(--bg-base);
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-cta:hover {
+            background: var(--accent-primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .burger {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1001;
+            background: none;
+            border: none;
+        }
+
+        .burger span {
+            width: 28px;
+            height: 2px;
+            background: var(--text-main);
+            border-radius: 2px;
+            transition: var(--transition-smooth);
+            transform-origin: center;
+        }
+
+        .burger.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .burger.active span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .burger.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            background: rgba(5, 5, 7, 0.98);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            z-index: 999;
+            transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .mobile-menu.active {
+            right: 0;
+        }
+
+        .mobile-menu a {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            opacity: 0;
+            transform: translateX(30px);
+            transition: opacity 0.4s ease, transform 0.4s ease, color 0.3s ease;
+        }
+
+        .mobile-menu.active a {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .mobile-menu.active a:nth-child(1) { transition-delay: 0.2s; }
+        .mobile-menu.active a:nth-child(2) { transition-delay: 0.3s; }
+        .mobile-menu.active a:nth-child(3) { transition-delay: 0.4s; }
+        .mobile-menu.active a:nth-child(4) { transition-delay: 0.5s; }
+        .mobile-menu.active a:nth-child(5) { transition-delay: 0.6s; }
+
+        .mobile-menu a:hover {
+            color: var(--accent-primary);
+        }
+
+        .mobile-lang-switcher {
+            display: none;
+        }
+
+        .mobile-menu.active .mobile-lang-switcher {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+            transition-delay: 0.7s;
+        }
+
+        .container {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 0 var(--container-padding);
+        }
+
+        section {
+            padding: 160px 0;
+            position: relative;
+        }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--accent-primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--accent-primary);
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin-bottom: 24px;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-bottom: 80px;
+            max-width: 700px;
+            line-height: 1.7;
+        }
+
+        .hero {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 140px;
+            padding-bottom: 100px;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(59, 130, 246, 0.08);
+            color: var(--accent-primary);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 40px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: fit-content;
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-success);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent-success);
+            animation: pulse 2s infinite;
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -3px;
+            margin-bottom: 32px;
+            max-width: 1100px;
+        }
+
+        .hero h1 .line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero h1 .line span {
+            display: inline-block;
+            transform: translateY(100%);
+            animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .hero h1 .line:nth-child(2) span {
+            animation-delay: 0.15s;
+        }
+
+        .hero h1 .line:nth-child(3) span {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes slideUp {
+            to { transform: translateY(0); }
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 6s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-description {
+            font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 48px;
+            line-height: 1.7;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 80px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: var(--text-main);
+            color: var(--bg-base);
+            padding: 20px 40px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+            z-index: 0;
+        }
+
+        .btn-primary:hover::before {
+            width: 500px;
+            height: 500px;
+        }
+
+        .btn-primary:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-primary .arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-primary:hover .arrow {
+            transform: translateX(6px);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: transparent;
+            color: var(--text-main);
+            padding: 20px 40px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border: 1px solid var(--border-strong);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-main);
+            transform: translateY(-3px);
+        }
+
+        .marquee-section {
+            padding: 80px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .marquee {
+            display: flex;
+            animation: marquee 30s linear infinite;
+            width: fit-content;
+        }
+
+        .marquee-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 0 40px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .marquee-item .dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .service-card {
+            background: linear-gradient(145deg, rgba(24, 24, 27, 0.6) 0%, rgba(15, 15, 18, 0.4) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 48px 40px;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(59, 130, 246, 0.15), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .service-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 28px;
+        }
+
+        .service-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-main);
+        }
+
+        .service-desc {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .service-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .service-features li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .service-features li::before {
+            content: '✓';
+            color: var(--accent-success);
+            font-weight: 700;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+
+        .project-card {
+            background: linear-gradient(145deg, rgba(24, 24, 27, 0.6), rgba(15, 15, 18, 0.4));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            min-height: 400px;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(139, 92, 246, 0.12), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .project-card:hover::before {
+            opacity: 1;
+        }
+
+        .project-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .project-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .project-tag {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--accent-primary);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .project-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .project-desc {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 32px;
+            flex-grow: 1;
+            line-height: 1.7;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .project-tech span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-muted);
+        }
+
+        .project-link-wrapper {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .project-link {
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+
+        .project-link .arrow-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .project-link:hover {
+            color: var(--accent-primary);
+        }
+
+        .project-link:hover .arrow-icon {
+            transform: translate(4px, -4px);
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            counter-reset: step;
+        }
+
+        .process-step {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            position: relative;
+            counter-increment: step;
+            transition: var(--transition-smooth);
+        }
+
+        .process-step:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-strong);
+            transform: translateY(-6px);
+        }
+
+        .process-step::before {
+            content: counter(step, decimal-leading-zero);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            display: block;
+            margin-bottom: 24px;
+            opacity: 0.9;
+        }
+
+        .process-step h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .process-step p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: start;
+        }
+
+        .about-content p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            line-height: 1.8;
+        }
+
+        .about-content .highlight {
+            color: var(--text-main);
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tech-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 24px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-smooth);
+        }
+
+        .tech-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-strong);
+            transform: translateX(6px);
+        }
+
+        .tech-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .tech-level {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tech-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border-strong);
+        }
+
+        .tech-dot.active {
+            background: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 160px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1000px;
+            height: 1000px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15), transparent 60%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            filter: blur(80px);
+        }
+
+        .cta-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 32px;
+            letter-spacing: -2px;
+            line-height: 1.1;
+        }
+
+        .cta-section p {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 56px auto;
+            line-height: 1.7;
+        }
+
+        .contact-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 48px;
+        }
+
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 28px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .contact-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--text-main);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 60px 0 40px 0;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            max-width: 400px;
+        }
+
+        .footer-column h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        .footer-column ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-column ul li a {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--text-main);
+            transform: translateX(4px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --container-padding: 24px;
+            }
+
+            .nav-links { display: none; }
+            .burger { display: flex; }
+            .mobile-lang-switcher { display: flex; }
+            section { padding: 120px 0; }
+            .about-grid { grid-template-columns: 1fr; gap: 60px; }
+            .portfolio-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --container-padding: 20px;
+            }
+
+            section { padding: 100px 0; }
+            .hero { padding-top: 120px; padding-bottom: 80px; }
+            .hero h1 { letter-spacing: -1.5px; }
+            .section-title { margin-bottom: 20px; }
+            .section-subtitle { margin-bottom: 60px; font-size: 1.1rem; }
+            .services-grid { grid-template-columns: 1fr; }
+            .process-grid { grid-template-columns: 1fr; }
+            .hero-buttons { width: 100%; }
+            .hero-buttons .btn-primary,
+            .hero-buttons .btn-secondary { flex: 1; min-width: 140px; padding: 18px 28px; font-size: 1rem; }
+            .cta-section { padding: 100px 0; }
+            .cta-section h2 { font-size: 2.5rem; }
+            .contact-links { flex-direction: column; align-items: stretch; }
+            .contact-link { justify-content: center; }
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+            .footer-bottom { flex-direction: column; text-align: center; }
+            .marquee-item { font-size: 1.5rem; padding: 0 30px; }
+            .service-card { padding: 36px 28px; }
+            .project-card { padding: 32px 28px; min-height: 350px; }
+            .project-title { font-size: 1.6rem; }
+            .bg-blob { filter: blur(80px); opacity: 0.3; }
+            .bg-blob-1 { width: 400px; height: 400px; }
+            .bg-blob-2 { width: 450px; height: 450px; }
+            .bg-blob-3 { width: 350px; height: 350px; }
+            .lang-switcher { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --container-padding: 16px;
+            }
+
+            section { padding: 80px 0; }
+            .hero { padding-top: 100px; }
+            .hero-badge { font-size: 0.8rem; padding: 8px 16px; }
+            .hero h1 { font-size: 2.5rem; letter-spacing: -1px; }
+            .hero-description { font-size: 1rem; margin-bottom: 36px; }
+            .section-title { font-size: 2rem; }
+            .section-subtitle { font-size: 1rem; margin-bottom: 48px; }
+            .service-card, .project-card, .process-step { padding: 28px 24px; }
+            .service-title, .project-title, .process-step h3 { font-size: 1.3rem; }
+            .btn-primary, .btn-secondary { padding: 16px 28px; font-size: 0.95rem; width: 100%; }
+            .hero-buttons { flex-direction: column; }
+            .mobile-menu a { font-size: 2rem; }
+            .cta-section h2 { font-size: 2rem; }
+            .cta-section p { font-size: 1.05rem; }
+            .marquee-item { font-size: 1.2rem; padding: 0 24px; }
+        }
+
+        @media (max-width: 360px) {
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.75rem; }
+        }
+
+        @media (min-width: 1600px) {
+            :root {
+                --container-max: 1600px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            html { scroll-behavior: auto; }
+            .marquee { animation: none; }
+        }
+
+        ::selection {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-hover);
+            border-radius: 6px;
+            border: 3px solid var(--bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-dim);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="preloader-logo">M.Koltun</div>
+            <div class="preloader-bar">
+                <div class="preloader-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <div class="scroll-progress"></div>
+
+    <div class="bg-gradient">
+        <div class="bg-blob bg-blob-1"></div>
+        <div class="bg-blob bg-blob-2"></div>
+        <div class="bg-blob bg-blob-3"></div>
+    </div>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+
+    <header id="header">
+        <nav class="container">
+            <a href="#home" class="logo">
+                <span class="logo-dot"></span>
+                M.Koltun
+            </a>
+            <div class="nav-links">
+                <a href="#services" data-i18n="nav.services">Послуги</a>
+                <a href="#portfolio" data-i18n="nav.portfolio">Проєкти</a>
+                <a href="#process" data-i18n="nav.process">Процес</a>
+                <a href="#about" data-i18n="nav.about">Про мене</a>
+            </div>
+            <div class="nav-right">
+                <div class="lang-switcher" id="langSwitcher" data-lang="uk">
+                    <div class="lang-slider"></div>
+                    <button class="lang-btn active" data-lang="uk">UA</button>
+                    <button class="lang-btn" data-lang="en">EN</button>
+                </div>
+                <a href="#contact" class="nav-cta" data-i18n="nav.contact">Зв'язатися</a>
+            </div>
+            <button class="burger" id="burger" aria-label="Меню">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#services" data-i18n="nav.services">Послуги</a>
+        <a href="#portfolio" data-i18n="nav.portfolio">Проєкти</a>
+        <a href="#process" data-i18n="nav.process">Процес</a>
+        <a href="#about" data-i18n="nav.about">Про мене</a>
+        <a href="#contact" data-i18n="nav.contact">Зв'язатися</a>
+        <div class="lang-switcher mobile-lang-switcher" id="mobileLangSwitcher" data-lang="uk">
+            <div class="lang-slider"></div>
+            <button class="lang-btn active" data-lang="uk">UA</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+    </div>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-badge reveal">
+                <span class="hero-badge-dot"></span>
+                <span data-i18n="hero.badge">Доступний для нових проєктів</span>
+            </div>
+            <h1>
+                <div class="line"><span data-i18n="hero.title1">Створюю digital</span></div>
+                <div class="line"><span class="gradient-text" data-i18n="hero.title2">рішення для бізнесу,</span></div>
+                <div class="line"><span data-i18n="hero.title3">що приносять прибуток.</span></div>
+            </h1>
+            <p class="hero-description reveal reveal-delay-2" data-i18n="hero.description">Михайло Колтун — full-stack розробник та digital-консультант. Розробляю високопродуктивні веб-додатки, лендінги та комплексні рішення, які масштабують ваш бізнес.</p>
+
+            <div class="hero-buttons reveal reveal-delay-3">
+                <a href="#contact" class="btn-primary">
+                    <span><span data-i18n="hero.cta1">Обговорити проєкт</span> <span class="arrow">→</span></span>
+                </a>
+                <a href="#portfolio" class="btn-secondary" data-i18n="hero.cta2">Переглянути роботи</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="marquee-section">
+        <div class="marquee">
+            <div class="marquee-item"><span class="dot"></span>HTML5</div>
+            <div class="marquee-item"><span class="dot"></span>CSS3</div>
+            <div class="marquee-item"><span class="dot"></span>JavaScript</div>
+            <div class="marquee-item"><span class="dot"></span>Python</div>
+            <div class="marquee-item"><span class="dot"></span>FastAPI</div>
+            <div class="marquee-item"><span class="dot"></span>GSAP</div>
+            <div class="marquee-item"><span class="dot"></span>Three.js</div>
+            <div class="marquee-item"><span class="dot"></span>HTML5</div>
+            <div class="marquee-item"><span class="dot"></span>CSS3</div>
+            <div class="marquee-item"><span class="dot"></span>JavaScript</div>
+            <div class="marquee-item"><span class="dot"></span>Python</div>
+            <div class="marquee-item"><span class="dot"></span>FastAPI</div>
+            <div class="marquee-item"><span class="dot"></span>GSAP</div>
+            <div class="marquee-item"><span class="dot"></span>Three.js</div>
+        </div>
+    </div>
+
+    <section id="services">
+        <div class="container">
+            <div class="section-label reveal" data-i18n="services.label">Послуги</div>
+            <h2 class="section-title reveal" data-i18n="services.title">Комплексні digital-рішення<br>для вашого бізнесу</h2>
+            <p class="section-subtitle reveal" data-i18n="services.subtitle">Від ідеї до запуску — повний цикл розробки з фокусом на результат та масштабованість.</p>
+
+            <div class="services-grid">
+                <div class="service-card reveal">
+                    <div class="service-icon">🚀</div>
+                    <h3 class="service-title" data-i18n="services.web.title">Веб-додатки</h3>
+                    <p class="service-desc" data-i18n="services.web.desc">Розробка складних веб-додатків з сучасною архітектурою та високою продуктивністю.</p>
+                    <ul class="service-features">
+                        <li data-i18n="services.web.f1">HTML5, CSS3, JavaScript</li>
+                        <li data-i18n="services.web.f2">Python, FastAPI</li>
+                        <li data-i18n="services.web.f3">REST API</li>
+                        <li data-i18n="services.web.f4">Real-time функціонал</li>
+                    </ul>
+                </div>
+
+                <div class="service-card reveal reveal-delay-1">
+                    <div class="service-icon">💎</div>
+                    <h3 class="service-title" data-i18n="services.landing.title">Лендінги та сайти</h3>
+                    <p class="service-desc" data-i18n="services.landing.desc">Конверсійні лендінги та корпоративні сайти з продуманим UI/UX дизайном.</p>
+                    <ul class="service-features">
+                        <li data-i18n="services.landing.f1">Адаптивний дизайн</li>
+                        <li data-i18n="services.landing.f2">SEO оптимізація</li>
+                        <li data-i18n="services.landing.f3">Інтеграція з CRM</li>
+                        <li data-i18n="services.landing.f4">Аналітика та A/B тести</li>
+                    </ul>
+                </div>
+
+                <div class="service-card reveal reveal-delay-2">
+                    <div class="service-icon">⚡</div>
+                    <h3 class="service-title" data-i18n="services.backend.title">Backend рішення</h3>
+                    <p class="service-desc" data-i18n="services.backend.desc">Надійна серверна архітектура з масштабованістю та безпекою.</p>
+                    <ul class="service-features">
+                        <li data-i18n="services.backend.f1">Python, FastAPI, Django</li>
+                        <li data-i18n="services.backend.f2">Бази даних (PostgreSQL, MongoDB)</li>
+                        <li data-i18n="services.backend.f3">Хмарні рішення (AWS)</li>
+                    </ul>
+                </div>
+
+                <div class="service-card reveal reveal-delay-3">
+                    <div class="service-icon">📊</div>
+                    <h3 class="service-title" data-i18n="services.consulting.title">Digital-консалтинг</h3>
+                    <p class="service-desc" data-i18n="services.consulting.desc">Стратегічні консультації щодо технологічного стеку та архітектури.</p>
+                    <ul class="service-features">
+                        <li data-i18n="services.consulting.f1">Аудит існуючих рішень</li>
+                        <li data-i18n="services.consulting.f2">Вибір технологій</li>
+                        <li data-i18n="services.consulting.f3">Оптимізація витрат</li>
+                        <li data-i18n="services.consulting.f4">Roadmap розвитку</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio">
+        <div class="container">
+            <div class="section-label reveal" data-i18n="portfolio.label">Портфоліо</div>
+            <h2 class="section-title reveal" data-i18n="portfolio.title">Вибрані проєкти</h2>
+            <p class="section-subtitle reveal" data-i18n="portfolio.subtitle">Реальні кейси, які демонструють мій підхід до вирішення бізнес-задач.</p>
+
+            <div class="portfolio-grid">
+                <div class="project-card reveal">
+                    <span class="project-tag" data-i18n="portfolio.avers.tag">Корпоративний сайт</span>
+                    <h3 class="project-title">Avers Lviv</h3>
+                    <p class="project-desc" data-i18n="portfolio.avers.desc">Комплексний корпоративний сайт для будівельної компанії з акцентом на презентацію послуг та генерацію лідів.</p>
+                    <div class="project-tech">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                    </div>
+                    <div class="project-link-wrapper">
+                        <a href="https://avers-lviv.com/" target="_blank" rel="noopener" class="project-link">
+                            <span data-i18n="portfolio.view">Переглянути проєкт</span>
+                            <span class="arrow-icon">↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="project-card reveal reveal-delay-1">
+                    <span class="project-tag" data-i18n="portfolio.massage.tag">Лендінг</span>
+                    <h3 class="project-title">Massage Landing</h3>
+                    <p class="project-desc" data-i18n="portfolio.massage.desc">Висококонверсійний лендінг для салону масажу з інтеграцією системи онлайн-запису.</p>
+                    <div class="project-tech">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                        <span>GSAP</span>
+                    </div>
+                    <div class="project-link-wrapper">
+                        <a href="https://myhaylo17.github.io/Massage/#" target="_blank" rel="noopener" class="project-link">
+                            <span data-i18n="portfolio.view">Переглянути проєкт</span>
+                            <span class="arrow-icon">↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="project-card reveal">
+                    <span class="project-tag" data-i18n="portfolio.profi.tag">Сервісний лендінг</span>
+                    <h3 class="project-title">Profi-Service</h3>
+                    <p class="project-desc" data-i18n="portfolio.profi.desc">Лендінг для сервісних послуг з фокусом на юзабіліті та оптимізацію конверсії.</p>
+                    <div class="project-tech">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                    </div>
+                    <div class="project-link-wrapper">
+                        <a href="https://myhaylo17.github.io/Profi-service/" target="_blank" rel="noopener" class="project-link">
+                            <span data-i18n="portfolio.view">Переглянути проєкт</span>
+                            <span class="arrow-icon">↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="project-card reveal reveal-delay-1">
+                    <span class="project-tag" data-i18n="portfolio.veloce.tag">Веб-додаток</span>
+                    <h3 class="project-title">Veloce</h3>
+                    <p class="project-desc" data-i18n="portfolio.veloce.desc">Сучасний веб-додаток з плавними анімаціями та адаптивним дизайном для будь-яких пристроїв.</p>
+                    <div class="project-tech">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                        <span>GSAP</span>
+                    </div>
+                    <div class="project-link-wrapper">
+                        <a href="https://myhaylo17.github.io/Veloce/" target="_blank" rel="noopener" class="project-link">
+                            <span data-i18n="portfolio.view">Переглянути проєкт</span>
+                            <span class="arrow-icon">↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="project-card reveal">
+                    <span class="project-tag" data-i18n="portfolio.starok.tag">Інтерактивний проєкт</span>
+                    <h3 class="project-title">Starok</h3>
+                    <p class="project-desc" data-i18n="portfolio.starok.desc">Інтерактивний веб-проєкт з нестандартними візуальними рішеннями та складною анімацією.</p>
+                    <div class="project-tech">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                        <span>Three.js</span>
+                        <span>GSAP</span>
+                    </div>
+                    <div class="project-link-wrapper">
+                        <a href="https://myhaylo17.github.io/Starok/#" target="_blank" rel="noopener" class="project-link">
+                            <span data-i18n="portfolio.view">Переглянути проєкт</span>
+                            <span class="arrow-icon">↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="project-card reveal reveal-delay-1">
+                    <span class="project-tag" data-i18n="portfolio.prestige.tag">Закритий проєкт</span>
+                    <h3 class="project-title">Prestige Detail</h3>
+                    <p class="project-desc" data-i18n="portfolio.prestige.desc">Ексклюзивний веб-сайт для студії автодетейлінгу. Темний преміум-дизайн, інтерактивна галерея та плавні анімації.</p>
+                    <div class="project-tech">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                    </div>
+                    <div class="project-link-wrapper">
+                        <a href="https://myhaylo17.github.io/Prestige/" target="_blank" rel="noopener" class="project-link">
+                            <span data-i18n="portfolio.view">Переглянути проєкт</span>
+                            <span class="arrow-icon">↗</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="process">
+        <div class="container">
+            <div class="section-label reveal" data-i18n="process.label">Процес</div>
+            <h2 class="section-title reveal" data-i18n="process.title">Як ми будемо працювати</h2>
+            <p class="section-subtitle reveal" data-i18n="process.subtitle">Прозорий та структурований процес від першої зустрічі до запуску проєкту.</p>
+
+            <div class="process-grid">
+                <div class="process-step reveal">
+                    <h3 data-i18n="process.step1.title">Діскавері</h3>
+                    <p data-i18n="process.step1.desc">Глибоке занурення у ваш бізнес, аналіз цілей, аудиторії та конкурентів. Формування чіткого розуміння задачі.</p>
+                </div>
+                <div class="process-step reveal reveal-delay-1">
+                    <h3 data-i18n="process.step2.title">Прототип</h3>
+                    <p data-i18n="process.step2.desc">Створення структури та дизайн-макету. Ви бачите результат до початку розробки та можете внести правки.</p>
+                </div>
+                <div class="process-step reveal reveal-delay-2">
+                    <h3 data-i18n="process.step3.title">Розробка</h3>
+                    <p data-i18n="process.step3.desc">Написання чистого коду, інтеграція всіх функцій. Регулярні демо та зворотний зв'язок на кожному етапі.</p>
+                </div>
+                <div class="process-step reveal reveal-delay-3">
+                    <h3 data-i18n="process.step4.title">Запуск</h3>
+                    <p data-i18n="process.step4.desc">Тестування, деплой та навчання. Гарантована підтримка після запуску та допомога з розвитком проєкту.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <div class="section-label reveal" data-i18n="about.label">Про мене</div>
+            <h2 class="section-title reveal" data-i18n="about.title">Технічна експертиза</h2>
+            <p class="section-subtitle reveal" data-i18n="about.subtitle">Поєдную потужний Backend із сучасним Full-Stack підходом.</p>
+
+            <div class="about-grid">
+                <div class="about-content reveal">
+                    <p data-i18n="about.p1">Я розробник, який спеціалізується на створенні надійних та масштабованих рішень. Паралельно навчаюсь на 3-му курсі за спеціальністю <span class="highlight">«Системи віртуальної реальності»</span>, що забезпечує глибоку алгоритмічну базу.</p>
+                    <p data-i18n="about.p2">Моя сильна сторона — це поєднання потужного <span class="highlight">Backend-у</span> (Python, FastAPI, AWS) із сучасним <span class="highlight">Full-Stack підходом</span> (HTML5, CSS3, JavaScript). Для мене важливо не просто виконати ТЗ, а запропонувати клієнту оптимальну архітектуру, яка буде працювати без збоїв і зекономить бюджет у майбутньому.</p>
+                </div>
+
+                <div class="tech-stack reveal reveal-delay-2">
+                    <div class="tech-item">
+                        <span class="tech-name">Python / FastAPI</span>
+                        <div class="tech-level">
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                        </div>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-name">HTML5 / CSS3 / JavaScript</span>
+                        <div class="tech-level">
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                        </div>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-name">AWS / DevOps</span>
+                        <div class="tech-level">
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot"></span>
+                        </div>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-name">UI/UX Design</span>
+                        <div class="tech-level">
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot active"></span>
+                            <span class="tech-dot"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="cta-section">
+        <div class="container">
+            <div class="cta-inner">
+                <div class="section-label reveal" style="justify-content: center;" data-i18n="contact.label">Контакти</div>
+                <h2 class="reveal" data-i18n="contact.title">Готові масштабувати<br>ваш бізнес?</h2>
+                <p class="reveal" data-i18n="contact.desc">Давайте обговоримо ваш проєкт. Напишіть мені, і я безкоштовно проконсультую вас щодо найкращого технічного рішення.</p>
+                <div class="reveal">
+                    <a href="https://t.me/mycha1lo" target="_blank" rel="noopener" class="btn-primary">
+                        <span><span data-i18n="contact.cta">Написати в Telegram</span> <span class="arrow">→</span></span>
+                    </a>
+                </div>
+                <div class="contact-links reveal reveal-delay-2">
+                    <a href="mailto:myhaylo.koltun@email.com" class="contact-link">
+                        ✉️ Email
+                    </a>
+                    <a href="https://t.me/mycha1lo" target="_blank" rel="noopener" class="contact-link">
+                        ✈️ Telegram
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>
+                        <span class="logo-dot"></span>
+                        M.Koltun
+                    </h3>
+                    <p data-i18n="footer.brand">Digital Solutions Studio. Створюю веб-додатки та сайти, що працюють на ваш бізнес 24/7.</p>
+                </div>
+                <div class="footer-column">
+                    <h4 data-i18n="footer.nav">Навігація</h4>
+                    <ul>
+                        <li><a href="#services" data-i18n="nav.services">Послуги</a></li>
+                        <li><a href="#portfolio" data-i18n="nav.portfolio">Проєкти</a></li>
+                        <li><a href="#process" data-i18n="nav.process">Процес</a></li>
+                        <li><a href="#about" data-i18n="nav.about">Про мене</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4 data-i18n="footer.services">Послуги</h4>
+                    <ul>
+                        <li><a href="#services" data-i18n="services.web.title">Веб-додатки</a></li>
+                        <li><a href="#services" data-i18n="services.landing.title">Лендінги</a></li>
+                        <li><a href="#services" data-i18n="services.backend.title">Backend</a></li>
+                        <li><a href="#services" data-i18n="services.consulting.title">Консалтинг</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4 data-i18n="footer.contact">Контакти</h4>
+                    <ul>
+                        <li><a href="mailto:myhaylo.koltun@email.com">Email</a></li>
+                        <li><a href="https://t.me/mycha1lo" target="_blank" rel="noopener">Telegram</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div data-i18n="footer.copyright">© 2026 Михайло Колтун. Всі права захищено.</div>
+                <div data-i18n="footer.made">Створено з ❤️ в Україні</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const translations = {
+            uk: {
+                'nav.services': 'Послуги',
+                'nav.portfolio': 'Проєкти',
+                'nav.process': 'Процес',
+                'nav.about': 'Про мене',
+                'nav.contact': 'Зв\'язатися',
+                'hero.badge': 'Доступний для нових проєктів',
+                'hero.title1': 'Створюю digital',
+                'hero.title2': 'рішення для бізнесу,',
+                'hero.title3': 'що приносять прибуток.',
+                'hero.description': 'Михайло Колтун — full-stack розробник та digital-консультант. Розробляю високопродуктивні веб-додатки, лендінги та комплексні рішення, які масштабують ваш бізнес.',
+                'hero.cta1': 'Обговорити проєкт',
+                'hero.cta2': 'Переглянути роботи',
+                'services.label': 'Послуги',
+                'services.title': 'Комплексні digital-рішення<br>для вашого бізнесу',
+                'services.subtitle': 'Від ідеї до запуску — повний цикл розробки з фокусом на результат та масштабованість.',
+                'services.web.title': 'Веб-додатки',
+                'services.web.desc': 'Розробка складних веб-додатків з сучасною архітектурою та високою продуктивністю.',
+                'services.web.f1': 'HTML5, CSS3, JavaScript',
+                'services.web.f2': 'Python, FastAPI',
+                'services.web.f3': 'REST API',
+                'services.web.f4': 'Real-time функціонал',
+                'services.landing.title': 'Лендінги та сайти',
+                'services.landing.desc': 'Конверсійні лендінги та корпоративні сайти з продуманим UI/UX дизайном.',
+                'services.landing.f1': 'Адаптивний дизайн',
+                'services.landing.f2': 'SEO оптимізація',
+                'services.landing.f3': 'Інтеграція з CRM',
+                'services.landing.f4': 'Аналітика та A/B тести',
+                'services.backend.title': 'Backend рішення',
+                'services.backend.desc': 'Надійна серверна архітектура з масштабованістю та безпекою.',
+                'services.backend.f1': 'Python, FastAPI, Django',
+                'services.backend.f2': 'Бази даних (PostgreSQL, MongoDB)',
+                'services.backend.f3': 'Хмарні рішення (AWS)',
+                'services.consulting.title': 'Digital-консалтинг',
+                'services.consulting.desc': 'Стратегічні консультації щодо технологічного стеку та архітектури.',
+                'services.consulting.f1': 'Аудит існуючих рішень',
+                'services.consulting.f2': 'Вибір технологій',
+                'services.consulting.f3': 'Оптимізація витрат',
+                'services.consulting.f4': 'Roadmap розвитку',
+                'portfolio.label': 'Портфоліо',
+                'portfolio.title': 'Вибрані проєкти',
+                'portfolio.subtitle': 'Реальні кейси, які демонструють мій підхід до вирішення бізнес-задач.',
+                'portfolio.avers.tag': 'Корпоративний сайт',
+                'portfolio.avers.desc': 'Комплексний корпоративний сайт для будівельної компанії з акцентом на презентацію послуг та генерацію лідів.',
+                'portfolio.massage.tag': 'Лендінг',
+                'portfolio.massage.desc': 'Висококонверсійний лендінг для салону масажу з інтеграцією системи онлайн-запису.',
+                'portfolio.profi.tag': 'Сервісний лендінг',
+                'portfolio.profi.desc': 'Лендінг для сервісних послуг з фокусом на юзабіліті та оптимізацію конверсії.',
+                'portfolio.veloce.tag': 'Веб-додаток',
+                'portfolio.veloce.desc': 'Сучасний веб-додаток з плавними анімаціями та адаптивним дизайном для будь-яких пристроїв.',
+                'portfolio.starok.tag': 'Інтерактивний проєкт',
+                'portfolio.starok.desc': 'Інтерактивний веб-проєкт з нестандартними візуальними рішеннями та складною анімацією.',
+                'portfolio.prestige.tag': 'Закритий проєкт',
+                'portfolio.prestige.desc': 'Ексклюзивний веб-сайт для студії автодетейлінгу. Темний преміум-дизайн, інтерактивна галерея та плавні анімації.',
+                'portfolio.view': 'Переглянути проєкт',
+                'process.label': 'Процес',
+                'process.title': 'Як ми будемо працювати',
+                'process.subtitle': 'Прозорий та структурований процес від першої зустрічі до запуску проєкту.',
+                'process.step1.title': 'Діскавері',
+                'process.step1.desc': 'Глибоке занурення у ваш бізнес, аналіз цілей, аудиторії та конкурентів. Формування чіткого розуміння задачі.',
+                'process.step2.title': 'Прототип',
+                'process.step2.desc': 'Створення структури та дизайн-макету. Ви бачите результат до початку розробки та можете внести правки.',
+                'process.step3.title': 'Розробка',
+                'process.step3.desc': 'Написання чистого коду, інтеграція всіх функцій. Регулярні демо та зворотний зв\'язок на кожному етапі.',
+                'process.step4.title': 'Запуск',
+                'process.step4.desc': 'Тестування, деплой та навчання. Гарантована підтримка після запуску та допомога з розвитком проєкту.',
+                'about.label': 'Про мене',
+                'about.title': 'Технічна експертиза',
+                'about.subtitle': 'Поєдную потужний Backend із сучасним Full-Stack підходом.',
+                'about.p1': 'Я розробник, який спеціалізується на створенні надійних та масштабованих рішень. Паралельно навчаюсь на 3-му курсі за спеціальністю <span class="highlight">«Системи віртуальної реальності»</span>, що забезпечує глибоку алгоритмічну базу.',
+                'about.p2': 'Моя сильна сторона — це поєднання потужного <span class="highlight">Backend-у</span> (Python, FastAPI, AWS) із сучасним <span class="highlight">Full-Stack підходом</span> (HTML5, CSS3, JavaScript). Для мене важливо не просто виконати ТЗ, а запропонувати клієнту оптимальну архітектуру, яка буде працювати без збоїв і зекономить бюджет у майбутньому.',
+                'contact.label': 'Контакти',
+                'contact.title': 'Готові масштабувати<br>ваш бізнес?',
+                'contact.desc': 'Давайте обговоримо ваш проєкт. Напишіть мені, і я безкоштовно проконсультую вас щодо найкращого технічного рішення.',
+                'contact.cta': 'Написати в Telegram',
+                'footer.brand': 'Digital Solutions Studio. Створюю веб-додатки та сайти, що працюють на ваш бізнес 24/7.',
+                'footer.nav': 'Навігація',
+                'footer.services': 'Послуги',
+                'footer.contact': 'Контакти',
+                'footer.copyright': '© 2026 Михайло Колтун. Всі права захищено.',
+                'footer.made': 'Створено з ❤️ в Україні'
+            },
+            en: {
+                'nav.services': 'Services',
+                'nav.portfolio': 'Projects',
+                'nav.process': 'Process',
+                'nav.about': 'About',
+                'nav.contact': 'Contact',
+                'hero.badge': 'Available for new projects',
+                'hero.title1': 'I create digital',
+                'hero.title2': 'solutions for business,',
+                'hero.title3': 'that generate profit.',
+                'hero.description': 'Mykhailo Koltun — full-stack developer and digital consultant. I develop high-performance web applications, landing pages, and comprehensive solutions that scale your business.',
+                'hero.cta1': 'Discuss project',
+                'hero.cta2': 'View portfolio',
+                'services.label': 'Services',
+                'services.title': 'Comprehensive digital solutions<br>for your business',
+                'services.subtitle': 'From idea to launch — full development cycle focused on results and scalability.',
+                'services.web.title': 'Web Applications',
+                'services.web.desc': 'Development of complex web applications with modern architecture and high performance.',
+                'services.web.f1': 'HTML5, CSS3, JavaScript',
+                'services.web.f2': 'Python, FastAPI',
+                'services.web.f3': 'REST API',
+                'services.web.f4': 'Real-time functionality',
+                'services.landing.title': 'Landing Pages & Websites',
+                'services.landing.desc': 'High-converting landing pages and corporate websites with thoughtful UI/UX design.',
+                'services.landing.f1': 'Responsive design',
+                'services.landing.f2': 'SEO optimization',
+                'services.landing.f3': 'CRM integration',
+                'services.landing.f4': 'Analytics & A/B testing',
+                'services.backend.title': 'Backend Solutions',
+                'services.backend.desc': 'Reliable server architecture with scalability and security.',
+                'services.backend.f1': 'Python, FastAPI, Django',
+                'services.backend.f2': 'Databases (PostgreSQL, MongoDB)',
+                'services.backend.f3': 'Cloud solutions (AWS)',
+                'services.consulting.title': 'Digital Consulting',
+                'services.consulting.desc': 'Strategic consulting on technology stack and architecture.',
+                'services.consulting.f1': 'Audit of existing solutions',
+                'services.consulting.f2': 'Technology selection',
+                'services.consulting.f3': 'Cost optimization',
+                'services.consulting.f4': 'Development roadmap',
+                'portfolio.label': 'Portfolio',
+                'portfolio.title': 'Featured Projects',
+                'portfolio.subtitle': 'Real cases demonstrating my approach to solving business challenges.',
+                'portfolio.avers.tag': 'Corporate Website',
+                'portfolio.avers.desc': 'Comprehensive corporate website for a construction company focused on service presentation and lead generation.',
+                'portfolio.massage.tag': 'Landing Page',
+                'portfolio.massage.desc': 'High-converting landing page for a massage salon with online booking system integration.',
+                'portfolio.profi.tag': 'Service Landing',
+                'portfolio.profi.desc': 'Landing page for service business focused on usability and conversion optimization.',
+                'portfolio.veloce.tag': 'Web Application',
+                'portfolio.veloce.desc': 'Modern web application with smooth animations and responsive design for any device.',
+                'portfolio.starok.tag': 'Interactive Project',
+                'portfolio.starok.desc': 'Interactive web project with non-standard visual solutions and complex animation.',
+                'portfolio.prestige.tag': 'Closed Project',
+                'portfolio.prestige.desc': 'An exclusive website for an auto detailing studio. Dark premium design, interactive gallery, and smooth animations.',
+                'portfolio.view': 'View project',
+                'process.label': 'Process',
+                'process.title': 'How we will work together',
+                'process.subtitle': 'Transparent and structured process from first meeting to project launch.',
+                'process.step1.title': 'Discovery',
+                'process.step1.desc': 'Deep dive into your business, analysis of goals, audience, and competitors. Forming a clear understanding of the task.',
+                'process.step2.title': 'Prototype',
+                'process.step2.desc': 'Creating structure and design mockup. You see the result before development begins and can make adjustments.',
+                'process.step3.title': 'Development',
+                'process.step3.desc': 'Writing clean code, integrating all features. Regular demos and feedback at every stage.',
+                'process.step4.title': 'Launch',
+                'process.step4.desc': 'Testing, deployment, and training. Guaranteed post-launch support and assistance with project development.',
+                'about.label': 'About Me',
+                'about.title': 'Technical Expertise',
+                'about.subtitle': 'Combining powerful Backend with modern Full-Stack approach.',
+                'about.p1': 'I am a developer specializing in creating reliable and scalable solutions. Simultaneously studying in my 3rd year in <span class="highlight">"Virtual Reality Systems"</span>, which provides a deep algorithmic foundation.',
+                'about.p2': 'My strength is combining powerful <span class="highlight">Backend</span> (Python, FastAPI, AWS) with modern <span class="highlight">Full-Stack approach</span> (HTML5, CSS3, JavaScript). For me, it\'s important not just to fulfill the specs, but to offer the client an optimal architecture that will work without failures and save budget in the future.',
+                'contact.label': 'Contact',
+                'contact.title': 'Ready to scale<br>your business?',
+                'contact.desc': 'Let\'s discuss your project. Write to me, and I\'ll provide a free consultation on the best technical solution.',
+                'contact.cta': 'Write on Telegram',
+                'footer.brand': 'Digital Solutions Studio. I create web applications and websites that work for your business 24/7.',
+                'footer.nav': 'Navigation',
+                'footer.services': 'Services',
+                'footer.contact': 'Contact',
+                'footer.copyright': '© 2026 Mykhailo Koltun. All rights reserved.',
+                'footer.made': 'Made with ❤️ in Ukraine'
+            }
+        };
+
+        function switchLanguage(lang) {
+            document.documentElement.lang = lang;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            document.querySelectorAll('.lang-switcher').forEach(switcher => {
+                switcher.setAttribute('data-lang', lang);
+                switcher.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('data-lang') === lang) {
+                        btn.classList.add('active');
+                    }
+                });
+            });
+
+            localStorage.setItem('preferredLanguage', lang);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('preferredLanguage') || 'uk';
+            switchLanguage(savedLang);
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const lang = btn.getAttribute('data-lang');
+                    switchLanguage(lang);
+                });
+            });
+        });
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 2000);
+        });
+
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+        let mouseX = 0, mouseY = 0;
+        let followerX = 0, followerY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+        });
+
+        function animateFollower() {
+            followerX += (mouseX - followerX) * 0.15;
+            followerY += (mouseY - followerY) * 0.15;
+            follower.style.left = followerX + 'px';
+            follower.style.top = followerY + 'px';
+            requestAnimationFrame(animateFollower);
+        }
+        animateFollower();
+
+        const hoverElements = document.querySelectorAll('a, button, .project-card, .service-card, .tech-item, .process-step');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.classList.add('hover');
+                follower.classList.add('hover');
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.classList.remove('hover');
+                follower.classList.remove('hover');
+            });
+        });
+
+        const scrollProgress = document.querySelector('.scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            scrollProgress.style.width = scrollPercent + '%';
+
+            const header = document.getElementById('header');
+            if (scrollTop > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        }, { passive: true });
+
+        const burger = document.getElementById('burger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+
+        burger.addEventListener('click', () => {
+            burger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+            document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                burger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        const counters = document.querySelectorAll('.stat-number[data-count]');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = entry.target;
+                    const count = parseInt(target.getAttribute('data-count'));
+                    const suffix = target.textContent.replace(/[0-9]/g, '');
+                    let current = 0;
+                    const increment = count / 40;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= count) {
+                            current = count;
+                            clearInterval(timer);
+                        }
+                        target.textContent = Math.floor(current) + suffix;
+                    }, 30);
+                    counterObserver.unobserve(target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        const cards = document.querySelectorAll('.service-card, .project-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--mouse-x', x + '%');
+                card.style.setProperty('--mouse-y', y + '%');
+            });
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const target = document.querySelector(targetId);
+                if (target) {
+                    e.preventDefault();
+                    const offsetTop = target.offsetTop - 100;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
